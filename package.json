@@ -1,0 +1,19 @@
+{
+  "name": "algovista",
+  "version": "1.0.0",
+  "description": "AlgoVista - interactive, AI-powered Data Structures & Algorithms learning and problem-solving platform",
+  "main": "server/server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2"
+  },
+  "license": "MIT"
+}

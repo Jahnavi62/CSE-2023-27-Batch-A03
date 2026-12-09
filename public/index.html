@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AlgoVista – Interactive DSA Learning Platform</title>
+  <meta name="description" content="Visualize sorting, searching, trees, graphs and more with synchronized Java code, an AI tutor, a practice arena and a learning roadmap.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236d5efc'/%3E%3Cpath d='M8 22l5-12 5 12M10 18h6M22 10v12' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <script>
+    /* Apply the saved theme before first paint to avoid a flash. */
+    (function () {
+      try {
+        var t = localStorage.getItem('algovista.theme');
+        if (!t) t = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) { /* storage unavailable: keep default */ }
+    })();
+  </script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app" id="app">
+
+    <!-- ============ Sidebar ============ -->
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#dashboard" aria-label="AlgoVista home">
+        <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="url(#brandGrad)"/>
+          <defs><linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c6cff"/><stop offset="1" stop-color="#22d3a6"/></linearGradient></defs>
+          <path d="M8 22l5-12 5 12M10 18h6M22 10v12" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-name">Algo<b>Vista</b></span>
+      </a>
+      <nav class="nav" id="nav" aria-label="Main navigation">
+        <a href="#dashboard" class="nav-item" data-view="dashboard"><span class="ico">📊</span><span>Dashboard</span></a>
+        <a href="#roadmap" class="nav-item" data-view="roadmap"><span class="ico">🗺️</span><span>Roadmap</span></a>
+        <div class="nav-sep">Learn</div>
+        <a href="#visualizer" class="nav-item" data-view="visualizer"><span class="ico">🎬</span><span>Visualizer</span></a>
+        <a href="#compare" class="nav-item" data-view="compare"><span class="ico">⚔️</span><span>Compare</span></a>
+        <a href="#generator" class="nav-item" data-view="generator"><span class="ico">✨</span><span>AI Topic Generator</span></a>
+        <div class="nav-sep">Practice</div>
+        <a href="#practice" class="nav-item" data-view="practice"><span class="ico">💻</span><span>Practice Arena</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <span id="ai-status" class="status-pill" title="Checking AI status…">● Checking…</span>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+
+    <!-- ============ Main ============ -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <button id="menu-toggle" class="icon-btn mobile-only" aria-label="Open menu">☰</button>
+        <div class="topbar-title" id="topbar-title">Dashboard</div>
+        <div class="topbar-actions">
+          <button id="tutor-toggle" class="btn btn-accent" aria-expanded="false" aria-controls="tutor-panel">🤖 AI Tutor</button>
+          <button id="theme-toggle" class="icon-btn" aria-label="Toggle dark / light mode" title="Toggle theme">🌙</button>
+        </div>
+      </header>
+
+      <main id="view-root" class="view-root">
+
+        <section class="view" id="view-dashboard" hidden></section>
+        <section class="view" id="view-roadmap" hidden></section>
+
+        <!-- ===== Module 1: Interactive DSA Visualizer ===== -->
+        <section class="view" id="view-visualizer" hidden>
+          <div class="view-header">
+            <div>
+              <h1 id="viz-title">Visualizer</h1>
+              <p class="muted" id="viz-desc"></p>
+            </div>
+            <div class="badges">
+              <span class="badge badge-cat" id="badge-category">—</span>
+              <span class="badge badge-time" id="badge-time" title="Time complexity">Time: —</span>
+              <span class="badge badge-space" id="badge-space" title="Space complexity">Space: —</span>
+            </div>
+          </div>
+
+          <div class="card toolbar">
+            <div class="field">
+              <label for="viz-category">Category</label>
+              <select id="viz-category" class="select"></select>
+            </div>
+            <div class="field">
+              <label for="viz-algorithm">Algorithm / Structure</label>
+              <select id="viz-algorithm" class="select"></select>
+            </div>
+            <div class="field field-grow">
+              <label for="viz-input" id="viz-input-label">Custom input</label>
+              <input id="viz-input" class="input" type="text" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="field" id="viz-extra-wrap" hidden>
+              <label for="viz-extra" id="viz-extra-label">Extra</label>
+              <input id="viz-extra" class="input input-sm" type="text" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="field field-actions">
+              <button id="viz-apply" class="btn btn-primary">Apply</button>
+              <button id="viz-random" class="btn btn-ghost" title="Generate a random input">🎲 Random</button>
+            </div>
+          </div>
+
+          <div class="viz-grid">
+            <div class="viz-main">
+              <div class="card stage-card">
+                <div id="viz-stage" class="stage" aria-live="polite"></div>
+              </div>
+
+              <div class="card controls-card">
+                <div class="controls" role="group" aria-label="Playback controls">
+                  <button id="btn-reset" class="btn btn-ghost" title="Reset (R)">⏮ Reset</button>
+                  <button id="btn-prev" class="btn btn-ghost" title="Step backward (←)">◀ Step</button>
+                  <button id="btn-play" class="btn btn-primary" title="Play / Pause (Space)">▶ Play</button>
+                  <button id="btn-next" class="btn btn-ghost" title="Step forward (→)">Step ▶</button>
+                  <div class="speed">
+                    <label for="viz-speed">Speed</label>
+                    <input id="viz-speed" type="range" min="1" max="10" value="5">
+                    <span id="viz-speed-label" class="muted">5×</span>
+                  </div>
+                </div>
+                <div class="scrub">
+                  <input id="viz-progress" type="range" min="0" max="0" value="0" aria-label="Animation progress">
+                  <span id="viz-step-count" class="muted">Step 0 / 0</span>
+                </div>
+              </div>
+
+              <div class="card telemetry">
+                <div class="stat-row">
+                  <div class="stat-tile"><div class="stat-value" id="stat-comparisons">0</div><div class="stat-label">Comparisons</div></div>
+                  <div class="stat-tile"><div class="stat-value" id="stat-operations">0</div><div class="stat-label">Swaps / Operations</div></div>
+                  <div class="stat-tile"><div class="stat-value" id="stat-step">0</div><div class="stat-label">Step</div></div>
+                </div>
+                <div class="explain-box" id="viz-explanation">Press <b>Play</b> or <b>Step ▶</b> to begin.</div>
+                <div class="telemetry-actions">
+                  <button id="viz-ask-tutor" class="btn btn-ghost btn-sm">🤖 Ask the tutor about this step</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="viz-side">
+              <div class="card code-card">
+                <div class="card-title">
+                  <span>☕ Java implementation</span>
+                  <button id="viz-copy-code" class="btn btn-ghost btn-sm">Copy</button>
+                </div>
+                <div id="viz-code" class="code-viewer" tabindex="0" aria-label="Java source with the current line highlighted"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-compare" hidden></section>
+        <section class="view" id="view-generator" hidden></section>
+        <section class="view" id="view-practice" hidden></section>
+
+      </main>
+    </div>
+
+    <!-- ============ Module 3: AI Tutor (built by aiTutor.js) ============ -->
+    <aside id="tutor-panel" class="tutor-panel" aria-hidden="true" aria-label="AI Tutor"></aside>
+  </div>
+
+  <div id="toast-root" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+  <noscript><p style="padding:2rem">AlgoVista needs JavaScript enabled.</p></noscript>
+</body>
+</html>
